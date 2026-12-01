@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/events/{eventId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validEvent() {
+        let data = request.resource.data;
+        return data.keys().hasAll(['title', 'date', 'location', 'notes', 'category', 'createdAt'])
+          && data.keys().hasOnly(['title', 'date', 'location', 'notes', 'category', 'createdAt'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 150
+          && data.date is timestamp && data.createdAt is timestamp
+          && data.location is string && data.location.size() <= 300
+          && data.notes is string && data.notes.size() <= 4000
+          && data.category in ['Meeting', 'Birthday', 'Academic', 'Social', 'Personal', 'Other'];
+      }
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && validEvent();
+      allow update: if isOwner() && validEvent() && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

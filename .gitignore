@@ -1,0 +1,11 @@
+.DS_Store
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+GoogleService-Info.plist
+.firebase/
+.firebaserc
+emulator-data/
+*-debug.log
+[Vv]endor/
